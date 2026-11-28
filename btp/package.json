@@ -169,13 +169,13 @@
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
     "fsevents@2.3.2": true,
-    "mbt@1.2.49": true,
     "tree-sitter": true,
     "tree-sitter-java": true,
     "better-sqlite3": true,
     "protobufjs": true,
     "@parcel/watcher": true,
     "unrs-resolver": true,
-    "@sap/hana-client": true
+    "@sap/hana-client": true,
+    "mbt@1.2.53": true
   }
 }
