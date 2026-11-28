@@ -14,6 +14,13 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # ts-jest (typescript <7) and typescript-eslint (typescript <6.1) do not
+      # support TypeScript 7 yet, so `npm ci` fails with it. Remove this entry
+      # once both accept it.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: npm
     directory: /btp/db
     schedule:
@@ -27,3 +34,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # One pull request for all action updates, so that updates touching the
+      # same workflow do not conflict with each other.
+      github-actions:
+        patterns:
+          - "*"
