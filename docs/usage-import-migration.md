@@ -8,11 +8,11 @@ This does not make the entire import atomic: development objects, findings and e
 
 ## Migration of existing rows
 
-The maintainer confirmed that existing DevelopmentObjectUsages rows must be preserved as unassigned. Version 2 of the HANA migration adds systemId as a nullable column, backfills the empty string, then makes the column non-null and includes it in the primary key. No row is deleted or assigned to a configured system. Counter is widened from INTEGER to BIGINT to match the existing CDS Int64 declaration.
+The maintainer confirmed that existing DevelopmentObjectUsages rows must be preserved as unassigned. Version 3 of the HANA migration adds systemId as a nullable column, backfills the empty string, then makes the column non-null and includes it in the primary key. No row is deleted or assigned to a configured system. Version 2, already on main from the CAP 10 dependency upgrade, widens counter from INTEGER to BIGINT to match the existing CDS Int64 declaration; it is kept unchanged so containers already at version 2 only run the version 3 steps.
 
 Unassigned rows remain stored after any system is reimported, including successful empty snapshots. They do not join to a particular system's development objects. Staging and publication reject an empty system ID, so imports cannot replace the preserved rows. Their provenance is still unknown; any future attribution/removal requires a separate decision.
 
-The current and staging migration tables and `db/last-dev/csn.json` are updated together. Compile/build checks must confirm that another build produces no migration version changes. Validate version 1 to 2 against a populated HANA test container before deployment to an existing landscape: compare row counts, all natural-key fields, counters and timestamps; every pre-existing row must have an empty systemId afterward. Then import one real system and verify that those legacy rows remain alongside the new snapshot. The fresh-install table definition must also deploy successfully.
+The current and staging migration tables and `db/last-dev/csn.json` are updated together. Compile/build checks must confirm that another build produces no migration version changes. Validate the migration to version 3, from both version 1 and version 2, against a populated HANA test container before deployment to an existing landscape: compare row counts, all natural-key fields, counters and timestamps; every pre-existing row must have an empty systemId afterward. Then import one real system and verify that those legacy rows remain alongside the new snapshot. The fresh-install table definition must also deploy successfully.
 
 ## Validation
 

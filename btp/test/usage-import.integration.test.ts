@@ -25,6 +25,12 @@ const usage = (objectName = 'ZOBJECT', counter = 10) => ({
   lastUsed: '2026-10-01T12:00:00Z'
 });
 
+// CAP 10 returns Int64 values, such as the usage counter, as strings.
+const stored = <T extends { counter: number }>(row: T) => ({
+  ...row,
+  counter: String(row.counter)
+});
+
 describe('usage snapshots (#82)', () => {
   let database: DatabaseService;
   let importId: string;
@@ -52,7 +58,7 @@ describe('usage snapshots (#82)', () => {
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toHaveLength(0);
     await database.tx((tx) => publishUsageImport(tx, importId, 'AAA'));
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
-      { ...usage('ZOBJECT', 12), systemId: 'AAA' }
+      stored({ ...usage('ZOBJECT', 12), systemId: 'AAA' })
     ]);
     expect(await database.run(cds.ql.SELECT.from(STAGING))).toHaveLength(0);
   });
@@ -70,10 +76,10 @@ describe('usage snapshots (#82)', () => {
     });
     expect(
       await database.run(cds.ql.SELECT.from(CURRENT).where({ systemId: 'AAA' }))
-    ).toEqual([{ ...usage('ZNEW'), systemId: 'AAA' }]);
+    ).toEqual([stored({ ...usage('ZNEW'), systemId: 'AAA' })]);
     expect(
       await database.run(cds.ql.SELECT.from(CURRENT).where({ systemId: 'BBB' }))
-    ).toEqual([{ ...usage(), systemId: 'BBB' }]);
+    ).toEqual([stored({ ...usage(), systemId: 'BBB' })]);
   });
 
   it('discards committed partial pages on restart without exposing them', async () => {
@@ -86,7 +92,7 @@ describe('usage snapshots (#82)', () => {
       await stageUsageImport(tx, otherImport, 'AAA', [usage('ZOTHER')]);
     });
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
-      { ...usage(), systemId: 'AAA' }
+      stored({ ...usage(), systemId: 'AAA' })
     ]);
     await database.tx(async (tx) => {
       await clearUsageImport(tx, importId, 'AAA');
@@ -94,7 +100,7 @@ describe('usage snapshots (#82)', () => {
       await publishUsageImport(tx, importId, 'AAA');
     });
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
-      { ...usage('ZRESTARTED'), systemId: 'AAA' }
+      stored({ ...usage('ZRESTARTED'), systemId: 'AAA' })
     ]);
     expect(await database.run(cds.ql.SELECT.from(STAGING))).toHaveLength(1);
   });
@@ -108,7 +114,7 @@ describe('usage snapshots (#82)', () => {
     );
     await database.tx((tx) => publishUsageImport(tx, importId, 'AAA'));
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
-      { ...usage(), systemId: 'BBB' }
+      stored({ ...usage(), systemId: 'BBB' })
     ]);
   });
 
@@ -122,7 +128,9 @@ describe('usage snapshots (#82)', () => {
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toHaveLength(2);
     await database.tx((tx) => publishUsageImport(tx, importId, 'AAA'));
     await database.tx((tx) => publishUsageImport(tx, importId, 'BBB'));
-    expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([legacy]);
+    expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
+      stored(legacy)
+    ]);
   });
 
   it('rejects imports without a system ID before they can change unassigned data', async () => {
@@ -134,7 +142,9 @@ describe('usage snapshots (#82)', () => {
     await expect(
       database.tx((tx) => publishUsageImport(tx, importId, ''))
     ).rejects.toThrow('require a system ID');
-    expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([legacy]);
+    expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
+      stored(legacy)
+    ]);
     expect(await database.run(cds.ql.SELECT.from(STAGING))).toHaveLength(0);
   });
 
@@ -152,7 +162,7 @@ describe('usage snapshots (#82)', () => {
       })
     ).rejects.toThrow('commit interrupted');
     expect(await database.run(cds.ql.SELECT.from(CURRENT))).toEqual([
-      { ...usage(), systemId: 'AAA' }
+      stored({ ...usage(), systemId: 'AAA' })
     ]);
     expect(await database.run(cds.ql.SELECT.from(STAGING))).toHaveLength(1);
   });
@@ -181,6 +191,6 @@ describe('usage snapshots (#82)', () => {
           expand: [{ ref: ['counter'] }, { ref: ['systemId'] }]
         })
     );
-    expect(result.usageList).toEqual([{ counter: 10, systemId: 'AAA' }]);
+    expect(result.usageList).toEqual([{ counter: '10', systemId: 'AAA' }]);
   });
 });

@@ -156,7 +156,7 @@ describe('BTP import interruption/restart (#82)', () => {
       .mockRejectedValueOnce(new Error('socket hang up'));
     await expect(runImport()).rejects.toThrow('socket hang up');
     expect(await current()).toEqual([
-      expect.objectContaining({ objectName: 'ZOLD', counter: 20 })
+      expect.objectContaining({ objectName: 'ZOLD', counter: '20' })
     ]);
     expect(
       await database.run(
@@ -184,7 +184,7 @@ describe('BTP import interruption/restart (#82)', () => {
       expect.objectContaining({ objectName: 'ZOLD' })
     );
     expect(await current('BBB')).toEqual([
-      expect.objectContaining({ objectName: 'ZOLD', counter: 30 })
+      expect.objectContaining({ objectName: 'ZOLD', counter: '30' })
     ]);
     expect(
       await database.run(
@@ -234,7 +234,7 @@ describe('BTP import interruption/restart (#82)', () => {
       'Development objects page missing'
     );
     expect(await current()).toEqual([
-      expect.objectContaining({ objectName: 'ZOLD', counter: 20 })
+      expect.objectContaining({ objectName: 'ZOLD', counter: '20' })
     ]);
   });
 
@@ -248,7 +248,7 @@ describe('BTP import interruption/restart (#82)', () => {
       .mockRejectedValueOnce(new Error('exemptions unavailable'));
     await expect(runImport()).rejects.toThrow('exemptions unavailable');
     expect(await current()).toEqual([
-      expect.objectContaining({ objectName: 'ZOLD', counter: 20 })
+      expect.objectContaining({ objectName: 'ZOLD', counter: '20' })
     ]);
   });
 });
