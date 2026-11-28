@@ -20,8 +20,8 @@ jobs:
       run:
         working-directory: btp
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version-file: btp/.nvmrc
           cache: npm
@@ -38,13 +38,7 @@ jobs:
       - name: Lint without modifying sources
         run: npx eslint .
       - name: Build the production service
-        run: |
-          if [ -x node_modules/.bin/cds ]; then
-            node_modules/.bin/cds build --production
-          else
-            # CAP 9 main has no toolkit in its lockfile; use the validated version.
-            npm exec --yes --package=@sap/cds-dk@10.0.7 -- cds build --production
-          fi
+        run: npx --no-install cds build --production
       - name: Check packaged custom handlers
         run: |
           npm ci --omit=dev --prefix gen/srv
