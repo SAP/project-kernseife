@@ -91,8 +91,8 @@ counts, percentage displays, and import/export flows during application testing.
 The deployment TypeScript configuration sets `rootDir` explicitly so compiled
 handlers stay under `gen/srv/srv`, and removes the deprecated `baseUrl` option.
 ESLint 10 findings are fixed by removing unused initial assignments and retaining
-the cause of wrapped ZIP errors. The integration fixture supplies local types
-for deployment/disconnect APIs omitted by cds-types 0.20.0.
+the cause of wrapped ZIP errors. `test/cds-runtime.d.ts` declares the
+deployment/disconnect APIs omitted by cds-types 0.20.0 for the test fixtures.
 
 Validation: clean Node 24 installs of both lockfiles; dependency tree without
 peer conflicts; application and test TypeScript checks; lint with zero errors;
@@ -101,9 +101,21 @@ and a local smoke check of compiled server startup, all four OData metadata
 endpoints and collection reads, security/cache headers, and custom favicon handling. The smoke check
 uses SQLite and public release-state data, not deployed HANA/BTP connections.
 
-Jest passes 28 of 30 tests. The two failures also occur with the unchanged
-dependency versions: they incorrectly require CSV `runId`, which is optional.
-Their correction is tracked separately in
+At the time of the upgrade Jest passed 28 of 30 tests. The two failures also
+occurred with the unchanged dependency versions: they incorrectly required CSV
+`runId`, which is optional. They were corrected in
 [PR #122](https://github.com/SAP/project-kernseife/pull/122). The HANA deployer
 audit is clean; the application audit has the two upstream advisories described
 above, reported through six affected packages (four in the production server).
+
+## Project checks
+
+The `Project checks` GitHub workflow runs for pull requests and pushes to main. It installs dependencies from the lockfile, generates models through the test scripts, runs Jest, type-checks tests and application code, and lints without applying fixes. It builds the production bundle, verifies that all four custom CAP handlers are discovered and initialized, then builds the UI5 workspaces.
+
+The workflow reads Node from `.nvmrc`, pins npm to the validated version 12.0.2, and builds with the CAP toolkit installed from the lockfile. The bundled-handler check installs the generated server's production dependencies and uses that bundle's CAP service factory for regression coverage of #96/#99; it does not require a database, destination credentials or a Cloud Foundry deployment.
+
+To run that check locally after a production build:
+
+```sh
+node scripts/checkServiceHandlers.cjs
+```
