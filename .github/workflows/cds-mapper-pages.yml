@@ -34,7 +34,7 @@ jobs:
         run: python3 tools/cds-mapper/build-pages.py
       - name: Check the JSON export
         run: python3 tools/cds-mapper/check-pages.py
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
