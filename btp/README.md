@@ -52,18 +52,26 @@ upstream versions include those fixes, and validate all UI5 builds when changing
 them. The unused UI5 JSDoc lint plugin was removed because it installed legacy
 ESLint and vulnerable dependencies; linting uses the root `eslint.config.mjs`.
 
-As of 26 October 2026, `node-forge` 1.4.0 remains affected by
-[GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv),
-with no published patched version. It is pulled in by the Cloud SDK `jks-js`
-dependency. Track the upstream fix and review destinations using JKS
-certificates before rollout. An audit may consequently still report this
-advisory and its dependent packages.
+As of 28 November 2026, the production dependency audit
+(`npm audit --omit=dev`) and the HANA deployer audit are clean. `node-forge`,
+pulled in by the Cloud SDK `jks-js` dependency, is locked to the patched 1.4.4
+release, and CAP development toolkit 10.2.1 bundles the patched body-parser
+2.4.0.
 
-CAP development toolkit 10.2.0 also bundles body-parser 2.3.0, affected by
-[GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828).
-Although body-parser 2.4.0 is patched, npm overrides do not replace dependencies
-inside the toolkit's published bundle. This development-only dependency awaits
-a corrected toolkit release; the production server uses body-parser 2.4.0.
+The full audit still reports moderate advisories for `glob`
+([GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)) and
+`minimatch`
+([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)).
+They are development-only: Jest, typescript-eslint, the UI5 tooling and
+`replace-in-file` pin affected major versions, and the only fixes npm offers
+are downgrades of `replace-in-file` and `ui5-task-zipper`. Neither package is
+part of the deployed server. Recheck when those tools publish releases that
+use patched versions.
+
+Packages that run install scripts are approved in the `allowScripts` section
+of `package.json`. The `mbt` and `esbuild` approvals are pinned to a version,
+so re-approve them with `npm install-scripts approve <package>` when a
+dependency update changes that version.
 
 ## Dependency upgrade compatibility (26 October 2026)
 
