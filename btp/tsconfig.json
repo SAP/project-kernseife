@@ -23,7 +23,7 @@
         "sourceMap": true,
         "paths": {
             "#cds-models/*": [
-                "./@cds-models/*/index.ts"
+                "./@cds-models/*/index.d.ts"
             ]
         }
     },
