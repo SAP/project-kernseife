@@ -15,9 +15,10 @@ updates:
           - minor
           - patch
     ignore:
-      # ts-jest (typescript <7) and typescript-eslint (typescript <6.1) do not
-      # support TypeScript 7 yet, so `npm ci` fails with it. Remove this entry
-      # once both accept it.
+      # `typescript` is an alias for the TypeScript 6 compatibility package,
+      # which typescript-eslint needs until it supports TypeScript 7; the
+      # compiler itself is `@typescript/native`. Keep the alias from being
+      # replaced by a major update, and remove this entry together with it.
       - dependency-name: typescript
         update-types:
           - version-update:semver-major

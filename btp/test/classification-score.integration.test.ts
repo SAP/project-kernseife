@@ -1,14 +1,7 @@
 import cds, { deploy } from '@sap/cds';
 import type { DatabaseService } from '@sap/cds';
 import type { Classification } from '#cds-models/kernseife/db';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it
-} from '@jest/globals';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { updateTotalScoreAndReferenceCount } from '../srv/features/classification-feature';
 
 describe('classification score aggregation (#97)', () => {

@@ -7,8 +7,8 @@ import {
   describe,
   expect,
   it,
-  jest
-} from '@jest/globals';
+  vi
+} from 'vitest';
 import * as connector from '../srv/features/btp-connector-feature';
 import type {
   DevelopmentObjectImport,
@@ -17,15 +17,15 @@ import type {
 } from '../srv/types/imports';
 import { importFindingsBTP } from '../srv/features/developmentObject-feature';
 
-jest.mock('../srv/features/btp-connector-feature', () => ({
-  getDestinationBySystemId: jest.fn(),
-  getProject: jest.fn(),
-  getFindingsCount: jest.fn(),
-  getFindings: jest.fn(),
-  getDevelopmentObjectsCount: jest.fn(),
-  getDevelopmentObjects: jest.fn(),
-  getExemptionsCount: jest.fn(),
-  getExemptions: jest.fn()
+vi.mock('../srv/features/btp-connector-feature', () => ({
+  getDestinationBySystemId: vi.fn(),
+  getProject: vi.fn(),
+  getFindingsCount: vi.fn(),
+  getFindings: vi.fn(),
+  getDevelopmentObjectsCount: vi.fn(),
+  getDevelopmentObjects: vi.fn(),
+  getExemptionsCount: vi.fn(),
+  getExemptions: vi.fn()
 }));
 
 const object = (index: number): DevelopmentObjectImport => ({
@@ -68,7 +68,7 @@ describe('BTP import interruption/restart (#82)', () => {
       .to('sqlite::memory:');
   });
   beforeEach(async () => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
     for (const entity of [
       'Imports',
       'FindingRecords',
@@ -108,18 +108,18 @@ describe('BTP import interruption/restart (#82)', () => {
         }
       ])
     );
-    jest
+    vi
       .mocked(connector.getDestinationBySystemId)
       .mockResolvedValue('TEST_DESTINATION');
-    jest
+    vi
       .mocked(connector.getProject)
       .mockResolvedValue({
         projectId: 'PROJECT',
         runId: 'RUN',
         totalObjectCount: 101
       } as ProjectImport);
-    jest.mocked(connector.getFindingsCount).mockResolvedValue(1);
-    jest
+    vi.mocked(connector.getFindingsCount).mockResolvedValue(1);
+    vi
       .mocked(connector.getFindings)
       .mockResolvedValue([
         {
@@ -133,8 +133,8 @@ describe('BTP import interruption/restart (#82)', () => {
           messageId: 'TEST'
         } as FindingImport
       ]);
-    jest.mocked(connector.getDevelopmentObjectsCount).mockResolvedValue(101);
-    jest.mocked(connector.getExemptionsCount).mockResolvedValue(0);
+    vi.mocked(connector.getDevelopmentObjectsCount).mockResolvedValue(101);
+    vi.mocked(connector.getExemptionsCount).mockResolvedValue(0);
   });
   afterAll(async () => {
     await database?.disconnect();
@@ -150,7 +150,7 @@ describe('BTP import interruption/restart (#82)', () => {
     );
 
   it('keeps the old usage snapshot after page failure, then restarts the same import from zero', async () => {
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockResolvedValueOnce(firstPage)
       .mockRejectedValueOnce(new Error('socket hang up'));
@@ -164,18 +164,18 @@ describe('BTP import interruption/restart (#82)', () => {
       )
     ).toHaveLength(0);
 
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockClear()
       .mockResolvedValueOnce(firstPage)
       .mockResolvedValueOnce([object(100)]);
-    jest.mocked(connector.getFindings).mockClear();
+    vi.mocked(connector.getFindings).mockClear();
     await expect(runImport()).resolves.toMatchObject({
       message: 'Inserted 101 DevelopmentObject(s)'
     });
-    expect(jest.mocked(connector.getFindings).mock.calls[0][4]).toBe(0);
+    expect(vi.mocked(connector.getFindings).mock.calls[0][4]).toBe(0);
     expect(
-      jest
+      vi
         .mocked(connector.getDevelopmentObjects)
         .mock.calls.map((call) => call[3])
     ).toEqual([0, 100]);
@@ -203,7 +203,7 @@ describe('BTP import interruption/restart (#82)', () => {
   });
 
   it('allows a fresh import after a failed job and replaces the snapshot once', async () => {
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockResolvedValueOnce(firstPage)
       .mockRejectedValueOnce(new Error('socket hang up'));
@@ -215,7 +215,7 @@ describe('BTP import interruption/restart (#82)', () => {
         systemId: 'AAA'
       })
     );
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockResolvedValueOnce(firstPage)
       .mockResolvedValueOnce([object(100)]);
@@ -226,7 +226,7 @@ describe('BTP import interruption/restart (#82)', () => {
   });
 
   it('does not publish an incomplete snapshot when a counted page is empty', async () => {
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockResolvedValueOnce(firstPage)
       .mockResolvedValueOnce([]);
@@ -239,11 +239,11 @@ describe('BTP import interruption/restart (#82)', () => {
   });
 
   it('keeps the old usage snapshot if a later exemptions request fails', async () => {
-    jest
+    vi
       .mocked(connector.getDevelopmentObjects)
       .mockResolvedValueOnce(firstPage)
       .mockResolvedValueOnce([object(100)]);
-    jest
+    vi
       .mocked(connector.getExemptionsCount)
       .mockRejectedValueOnce(new Error('exemptions unavailable'));
     await expect(runImport()).rejects.toThrow('exemptions unavailable');

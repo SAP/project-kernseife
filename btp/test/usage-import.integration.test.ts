@@ -1,13 +1,6 @@
 import cds, { deploy } from '@sap/cds';
 import type { DatabaseService } from '@sap/cds';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it
-} from '@jest/globals';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   clearUsageImport,
   publishUsageImport,
