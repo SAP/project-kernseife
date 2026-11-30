@@ -10,7 +10,7 @@ import type {
   FindingRecord,
   DevelopmentObjectFinding
 } from '#cds-models/kernseife/db';
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 describe('developmentObject-feature', () => {
   describe('calculateScoreAndLevel', () => {

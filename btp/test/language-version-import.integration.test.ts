@@ -10,8 +10,8 @@ import {
   describe,
   expect,
   it,
-  jest
-} from '@jest/globals';
+  vi
+} from 'vitest';
 import {
   importFindingsBTP,
   importFindingsCSV
@@ -23,15 +23,15 @@ import type {
   ProjectImport
 } from '../srv/types/imports';
 
-jest.mock('../srv/features/btp-connector-feature', () => ({
-  getDestinationBySystemId: jest.fn(),
-  getProject: jest.fn(),
-  getFindingsCount: jest.fn(),
-  getFindings: jest.fn(),
-  getDevelopmentObjectsCount: jest.fn(),
-  getDevelopmentObjects: jest.fn(),
-  getExemptionsCount: jest.fn(),
-  getExemptions: jest.fn()
+vi.mock('../srv/features/btp-connector-feature', () => ({
+  getDestinationBySystemId: vi.fn(),
+  getProject: vi.fn(),
+  getFindingsCount: vi.fn(),
+  getFindings: vi.fn(),
+  getDevelopmentObjectsCount: vi.fn(),
+  getDevelopmentObjects: vi.fn(),
+  getExemptionsCount: vi.fn(),
+  getExemptions: vi.fn()
 }));
 
 const languages = [
@@ -67,7 +67,7 @@ describe('language-only object imports (#91)', () => {
     );
   });
   beforeEach(async () => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
     for (const entity of [
       'Imports',
       'FindingRecords',
@@ -149,18 +149,18 @@ describe('language-only object imports (#91)', () => {
   });
 
   it('imports connector language-only objects with the same classification', async () => {
-    jest
-      .mocked(connector.getDestinationBySystemId)
-      .mockResolvedValue('TEST_DESTINATION');
-    jest.mocked(connector.getProject).mockResolvedValue({
+    vi.mocked(connector.getDestinationBySystemId).mockResolvedValue(
+      'TEST_DESTINATION'
+    );
+    vi.mocked(connector.getProject).mockResolvedValue({
       projectId: 'PROJECT',
       runId: 'RUN',
       totalObjectCount: 3
     } as ProjectImport);
-    jest.mocked(connector.getFindingsCount).mockResolvedValue(3);
-    jest.mocked(connector.getFindings).mockResolvedValue(findings);
-    jest.mocked(connector.getDevelopmentObjectsCount).mockResolvedValue(3);
-    jest.mocked(connector.getDevelopmentObjects).mockResolvedValue(
+    vi.mocked(connector.getFindingsCount).mockResolvedValue(3);
+    vi.mocked(connector.getFindings).mockResolvedValue(findings);
+    vi.mocked(connector.getDevelopmentObjectsCount).mockResolvedValue(3);
+    vi.mocked(connector.getDevelopmentObjects).mockResolvedValue(
       languages.map((entry): DevelopmentObjectImport => ({
         projectId: 'PROJECT',
         runId: 'RUN',
@@ -182,7 +182,7 @@ describe('language-only object imports (#91)', () => {
         }
       }))
     );
-    jest.mocked(connector.getExemptionsCount).mockResolvedValue(0);
+    vi.mocked(connector.getExemptionsCount).mockResolvedValue(0);
     await database.tx((tx) => importFindingsBTP(importId, tx));
     expect(await importResults()).toEqual(expectedResults);
   });
