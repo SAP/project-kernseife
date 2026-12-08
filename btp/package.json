@@ -2,7 +2,7 @@
   "name": "kernseife",
   "version": "1.4.2",
   "description": "CAP App for Kernseife",
-  "repository": "https://github.tools.sap/Kernseife/kernseifeApp.git",
+  "repository": "https://github.com/SAP/project-kernseife.git",
   "engines": {
     "node": "^22.22.2 || ^24.18.0 || >=26.0.0",
     "npm": ">=11"
