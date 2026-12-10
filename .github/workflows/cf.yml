@@ -34,7 +34,7 @@ jobs:
         working-directory: ./btp
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: btp/.nvmrc
       - uses: ./.github/actions/cf-setup # cap-js/cf-setup@v1
