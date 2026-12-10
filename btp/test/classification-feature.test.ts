@@ -3,7 +3,7 @@ import {
   getClassificationState
 } from '../srv/features/classification-feature';
 import { Classification } from '#cds-models/kernseife/db';
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 describe('ClassificationFeature', () => {
   describe('determineRatingPrefix', () => {

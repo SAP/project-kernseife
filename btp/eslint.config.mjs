@@ -2,7 +2,7 @@ import eslint from '@eslint/js';
 import cds from '@sap/cds/eslint.config.mjs';
 import cdsPlugin from '@sap/eslint-plugin-cds';
 import eslintConfigPrettier from 'eslint-config-prettier';
-import jest from 'eslint-plugin-jest';
+import vitest from '@vitest/eslint-plugin';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
@@ -365,8 +365,11 @@ export default tseslint.config(
   // Prettier
   eslintConfigPrettier,
 
-  // Jest,
-  jest.configs['flat/recommended'],
+  // Vitest
+  {
+    ...vitest.configs.recommended,
+    files: ['test/**/*.ts']
+  },
   {
     ignores: [
       'node_modules',

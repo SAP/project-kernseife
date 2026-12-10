@@ -62,7 +62,7 @@ The full audit still reports moderate advisories for `glob`
 ([GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)) and
 `minimatch`
 ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)).
-They are development-only: Jest, typescript-eslint, the UI5 tooling and
+They are development-only: typescript-eslint, the UI5 tooling and
 `replace-in-file` pin affected major versions, and the only fixes npm offers
 are downgrades of `replace-in-file` and `ui5-task-zipper`. Neither package is
 part of the deployed server. Recheck when those tools publish releases that
@@ -116,9 +116,32 @@ occurred with the unchanged dependency versions: they incorrectly required CSV
 audit is clean; the application audit has the two upstream advisories described
 above, reported through six affected packages (four in the production server).
 
+## TypeScript 7 and Vitest (30 November 2026)
+
+TypeScript 7.0 has no JavaScript compiler API, so tools that call that API do
+not run with it. The project therefore installs two TypeScript versions side by
+side, as the TypeScript 7.0 announcement recommends:
+
+| Package name | Installs | Used by |
+| --- | --- | --- |
+| `@typescript/native` | TypeScript 7.0.2 | `tsc`: both type-checks and the production build |
+| `typescript` | `@typescript/typescript6` 6.0.2 | typescript-eslint, through the compiler API; also provides `tsc6` |
+
+Remove the alias, and its Dependabot ignore entry, once typescript-eslint
+supports TypeScript 7; `typescript` then becomes the plain TypeScript 7 package
+again.
+
+Tests run with Vitest instead of Jest and ts-jest, and `npm run dev` and
+`npm run hybrid` use `cds-tsx` instead of the ts-node based `cds-ts`. Neither
+depends on the TypeScript package. Because `tsx` applies the `paths` of
+`tsconfig.json` at run time, the `#cds-models` mapping to the generated
+declaration files is set only in the type-check configurations
+(`tsconfig.test.json` and `tsconfig.deployment.json`); at run time the import
+resolves through the `imports` entry in `package.json`.
+
 ## Project checks
 
-The `Project checks` GitHub workflow runs for pull requests and pushes to main. It installs dependencies from the lockfile, generates models through the test scripts, runs Jest, type-checks tests and application code, and lints without applying fixes. It builds the production bundle, verifies that all four custom CAP handlers are discovered and initialized, then builds the UI5 workspaces.
+The `Project checks` GitHub workflow runs for pull requests and pushes to main. It installs dependencies from the lockfile, generates models through the test scripts, runs the Vitest suite, type-checks tests and application code, and lints without applying fixes. It builds the production bundle, verifies that all four custom CAP handlers are discovered and initialized, then builds the UI5 workspaces.
 
 The workflow reads Node from `.nvmrc`, pins npm to the validated version 12.0.2, and builds with the CAP toolkit installed from the lockfile. The bundled-handler check installs the generated server's production dependencies and uses that bundle's CAP service factory for regression coverage of #96/#99; it does not require a database, destination credentials or a Cloud Foundry deployment.
 

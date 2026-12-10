@@ -5,7 +5,10 @@
     "isolatedModules": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node", "jest", "@cap-js/cds-types"]
+    "types": ["node", "@cap-js/cds-types"],
+    "paths": {
+      "#cds-models/*": ["./@cds-models/*/index.d.ts"]
+    }
   },
   "include": ["test/**/*"],
   "exclude": ["node_modules"]

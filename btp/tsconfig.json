@@ -20,12 +20,7 @@
         "strict": true,
         "allowSyntheticDefaultImports": true,
         "skipLibCheck": true,
-        "sourceMap": true,
-        "paths": {
-            "#cds-models/*": [
-                "./@cds-models/*/index.d.ts"
-            ]
-        }
+        "sourceMap": true
     },
     "include": [
         "./test/**/*",
